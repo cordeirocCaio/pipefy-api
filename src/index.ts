@@ -25,6 +25,8 @@ export interface saTokenObject {
   created_at: number;
 }
 
+const PIPEFY_API_URL = 'https://api.pipefy.com/graphql';
+
 export class PipefyAPI {
   private config: PipefyConfig;
   private currentToken: string | null;
@@ -32,7 +34,7 @@ export class PipefyAPI {
   private tokenExpiresAt: number | null;
 
   private get endpoint(): string {
-    return this.config.endpoint || 'https://api.pipefy.com/graphql';
+    return this.config.endpoint || PIPEFY_API_URL;
   }
 
   private get organizationId(): string {
@@ -65,7 +67,7 @@ export class PipefyAPI {
     timeZone?: string,
     intlCode?: string,
     logTable: string | null = '',
-    endpoint = 'https://api.pipefy.com/graphql',
+    endpoint = PIPEFY_API_URL,
   ) {
     this.currentToken = null;
     this.tokenType = null;
@@ -97,7 +99,7 @@ export class PipefyAPI {
     } else {
       this.config = configOrApiKey as PipefyConfig;
       if (this.config && !this.config.endpoint) {
-        this.config.endpoint = 'https://api.pipefy.com/graphql';
+        this.config.endpoint = PIPEFY_API_URL;
       }
     }
   }
@@ -197,7 +199,7 @@ export class PipefyAPI {
     field: string,
     value: string,
     pipeId: string,
-    first: Boolean = true,
+    first: boolean = true,
     cards = false,
   ): Promise<any> {
     let cardfields = '';
@@ -312,14 +314,14 @@ export class PipefyAPI {
   }
 
   async findRecordInTable(
-    taleId: string,
+    tableId: string,
     fieldId: string,
     value: string,
     fullData = false,
   ): Promise<any | null> {
-    let query = `{ findRecords(tableId: "${taleId}", search: {fieldId: "${fieldId}", fieldValue: "${value}"}) { edges { node { id } } } }`;
+    let query = `{ findRecords(tableId: "${tableId}", search: {fieldId: "${fieldId}", fieldValue: "${value}"}) { edges { node { id } } } }`;
     if (fullData) {
-      query = `{ findRecords(tableId: "${taleId}", search: {fieldId: "${fieldId}", fieldValue: "${value}"}) { edges { node { id fields { indexName name report_value value } } } } }`;
+      query = `{ findRecords(tableId: "${tableId}", search: {fieldId: "${fieldId}", fieldValue: "${value}"}) { edges { node { id fields { indexName name report_value value } } } } }`;
     }
     const search: any = await (await this.pipefyFetch(query)).json();
     if (search.data.findRecords.edges != undefined && search.data.findRecords.edges.length > 0) {
@@ -386,7 +388,7 @@ export class PipefyAPI {
    * @param {string} recordId - The ID of the record to be deleted.
    * @returns {Promise<Response>} A promise that resolves to the response of the delete operation.
    */
-  deleteTablerecord(recordId: string): Promise<Response> {
+  deleteTableRecord(recordId: string): Promise<Response> {
     return this.pipefyFetch(
       `mutation { deleteTableRecord(input: {id: "${recordId}"}) { clientMutationId success } }`,
     );
@@ -441,7 +443,7 @@ export class PipefyAPI {
    * @param {boolean} [full=false] - If true, returns an object with all properties.
    * @returns {any} - An indexed object containing field values.
    */
-  indexFields(fields: any[], full: Boolean = false): any {
+  indexFields(fields: any[], full: boolean = false): any {
     if (!Array.isArray(fields)) {
       return {};
     }
@@ -518,7 +520,7 @@ export class PipefyAPI {
     if (recodrs.data.table_records.edges != undefined) {
       let promises: any[] = [];
       for (let i = 0; i < recodrs.data.table_records.edges.length; i++) {
-        promises.push(this.deleteTablerecord(recodrs.data.table_records.edges[i].node.id));
+        promises.push(this.deleteTableRecord(recodrs.data.table_records.edges[i].node.id));
       }
       const result = await Promise.all(promises);
     }
@@ -551,14 +553,14 @@ export class PipefyAPI {
     return `Deleted ${recordCount} cards in pipe ${pipeId}`;
   }
 
-  async createEmailTosend(
-    cardId: String,
+  async createEmailToSend(
+    cardId: string,
     pipeId: string,
     from: string,
     fromName: string,
     to: string,
-    subject: String,
-    html: String,
+    subject: string,
+    html: string,
   ): Promise<any> {
     const createEmailResult: any = await (
       await this.pipefyFetch(
@@ -572,7 +574,7 @@ export class PipefyAPI {
     return createEmailResult.data.createInboxEmail.inbox_email.id;
   }
 
-  async sendEmail(emailId: String): Promise<any> {
+  async sendEmail(emailId: string): Promise<any> {
     return this.pipefyFetch(
       `mutation { sendInboxEmail(input: {id: ${emailId} }) { clientMutationId } }`,
     );
@@ -678,7 +680,7 @@ export class PipefyAPI {
     }
   }
 
-  getPreSignedURL(fileName: String): Promise<Response> {
+  getPreSignedURL(fileName: string): Promise<Response> {
     let query = `mutation {
       createPresignedUrl(input: { organizationId: ${this.organizationId}, fileName: "${fileName}" }){
         clientMutationId

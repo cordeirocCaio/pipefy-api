@@ -216,7 +216,7 @@ export declare class PipefyAPI {
    * @returns The ID or full data of the record if found, otherwise returns null.
    */
   findRecordInTable(
-    taleId: string,
+    tableId: string,
     fieldId: string,
     value: string,
     fullData?: boolean,
@@ -235,7 +235,7 @@ export declare class PipefyAPI {
    * @param recordId The ID of the record to delete.
    * @returns A Promise that resolves to indicate success or failure of the deletion.
    */
-  deleteTablerecord(recordId: string): Promise<Response>;
+  deleteTableRecord(recordId: string): Promise<Response>;
 
   /**
    * Retrieves a list of records from a specified table.
@@ -288,14 +288,14 @@ export declare class PipefyAPI {
    * @param html The HTML content of the email.
    * @returns A Promise that resolves with the ID of the created email or null if there was an error.
    */
-  createEmailTosend(
-    cardId: String,
+  createEmailToSend(
+    cardId: string,
     pipeId: string,
     from: string,
     fromName: string,
     to: string,
-    subject: String,
-    html: String,
+    subject: string,
+    html: string,
   ): Promise<string | null>;
 
   /**
@@ -303,7 +303,7 @@ export declare class PipefyAPI {
    * @param emailId The ID of the email to send.
    * @returns A Promise that resolves when the email is sent successfully or null if there was an error.
    */
-  sendEmail(emailId: String): Promise<any>;
+  sendEmail(emailId: string): Promise<any>;
 
   /**
    * Creates a new card in a specified pipe in Pipefy.
@@ -343,7 +343,7 @@ export declare class PipefyAPI {
    * @param {boolean} [full=false] - If true, returns an object with all properties.
    * @returns {any} - An indexed object containing field values.
    */
-  indexFields(fields: any[], full?: Boolean): any;
+  indexFields(fields: any[], full?: boolean): any;
 
   /**
    * Searches for an card in an array based on the value of an "id" property.
